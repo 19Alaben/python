@@ -1,0 +1,41 @@
+#TIienda de videojuegos 2.0
+juegos: list[tuple[str, str, int]] = [
+    ("GTA V", "Mundo abierto", 2013),
+    ("FIFA 23", "Deportes", 2022),
+    ("Call of Duty: Modern Warfare", "Shooter", 2019),
+    ("The Legend of Zelda: Breath of the Wild", "Aventura", 2017),
+    ("Minecraft", "Sandbox", 2011),
+    ("Among Us", "Multijugador", 2018),
+    ("Cyberpunk 2077", "RPG", 2020),
+    ("Animal Crossing: New Horizons", "Simulación", 2020),
+    ("Red Dead Redemption 2", "Mundo abierto", 2018),
+    ("The Witcher 3: Wild Hunt", "RPG", 2015)]
+
+inventario = {"GTA V": {"precio": 14.99, "cantidad": 10}, 
+         "FIFA 23": {"precio": 15.99, "cantidad": 15},
+           "Call of Duty: Modern Warfare": {"precio": 8.99, "cantidad": 8}, 
+           "The Legend of Zelda: Breath of the Wild": {"precio": 12.99, "cantidad": 12},
+            "Minecraft": {"precio": 20.99, "cantidad": 20},
+            "Among Us": {"precio": 25.99, "cantidad": 25}, 
+            "Cyberpunk 2077": {"precio": 5.99, "cantidad": 5}, 
+            "Animal Crossing: New Horizons": {"precio": 18.99, "cantidad": 18}, 
+            "Red Dead Redemption 2": {"precio": 14.99, "cantidad": 14},
+            "The Witcher 3: Wild Hunt": {"precio": 10.99, "cantidad": 10}}
+compra= []
+
+for juego in juegos:
+    precio = inventario[juego[0]]["precio"]
+    cantidad = inventario[juego[0]]["cantidad"]
+
+    if cantidad > 0:
+        disponible = "Disponible"
+    else:       
+        disponible = "Agotado"
+
+    compra.append((juego[0], precio, disponible))
+
+print("Juegos disponibles para la compra:")
+for juego, precio, disponible in compra:
+    print(f"{juego} - Precio: ${precio} - {disponible}")
+
+    
