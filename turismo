@@ -1,0 +1,18 @@
+import flet as ft
+def main(page: ft.Page):
+    page.title = "Turismo App"
+
+    titulo = ft.Text("Lugares turísticos", size=24, weight="bold")
+    info = ft.Text("Selecciona un lugar")
+    
+    lugares= {"Playa": {"nombre": "Playa", "foto": "foto de playa", "lugar": "langosta","descripcion": "tiene arena"}}
+    lugares_btn =[]
+    
+    for lugar in lugares:  
+        btn= ft.ElevatedButton(content= lugar["nombre"])    
+        lugares_btn.insert(btn)
+
+    page.add(lugares_btn)
+
+
+ft.app(target=main)
