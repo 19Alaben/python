@@ -1,0 +1,580 @@
+# archivo: juego_completo.py
+
+# Este juego es fácil de usar, tiene funciones y está todo en un solo archivo.
+
+import os
+import platform
+import time
+import random
+
+# ---------- constantes del juego ----------
+MAPA_ANCHO = 5
+MAPA_ALTO = 5
+ARCHIVO_GUARDAR = "partida_guardada.txt"
+TIEMPO_ESPERA = 0.15  # Reducido para movimiento más rápido
+DIFICULTAD_ACTUAL = "normal"  # Puede ser: fácil, normal, difícil, pesadilla
+
+
+def limpiar_pantalla():
+    """Limpia la pantalla para que el juego se vea ordenado."""
+    if platform.system() == "Windows":
+        os.system("cls")
+    else:
+        os.system("clear")
+
+
+def imprimir_titulo():
+    """Muestra el título bonito del juego."""
+    print("====================================")
+    print("   Juego del Objetivo para Niños   ")
+    print("====================================")
+    print()
+
+
+def mostrar_instrucciones():
+    print("Bienvenido al juego del objetivo!\n")
+    print("Tu misión es mover al jugador P hasta la X.")
+    print("Usa las letras: w = arriba, s = abajo, a = izquierda, d = derecha.")
+    print("Consejo: Puedes escribir múltiples movimientos. Ej: wwdd = arriba 2, derecha 2")
+    print("Escribe 'salir' para terminar el juego.")
+    print("Escribe 'guardar' para guardar tu progreso.")
+    print("Evita las trampas T, porque si las pisas perderás vidas!\n")
+
+
+def crear_jugador():
+    """Crea al jugador en la posición inicial."""
+    return {"x": 0, "y": 0, "vidas": 3, "puntaje": 0}
+
+
+def crear_niveles(dificultad="normal"):
+    """Define los niveles que tendrá el juego con objetivos y trampas según dificultad."""
+    if dificultad == "fácil":
+        niveles = [
+            {
+                "numero": 1,
+                "objetivo": (4, 4),
+                "mensajes": "Nivel 1: Aprende a moverte. ¡Pocas trampas!",
+                "trampas": [(2, 2), (3, 1)]
+            },
+            {
+                "numero": 2,
+                "objetivo": (0, 4),
+                "mensajes": "Nivel 2: Un poco más difícil.",
+                "trampas": [(1, 1), (3, 3), (2, 2)]
+            },
+        ]
+    elif dificultad == "difícil":
+        niveles = [
+            {
+                "numero": 1,
+                "objetivo": (4, 4),
+                "mensajes": "Nivel 1: ¡Muchas trampas! Ten cuidado.",
+                "trampas": [(1, 0), (0, 1), (1, 2), (2, 3), (3, 1), (3, 4), (4, 2), (2, 2)]
+            },
+            {
+                "numero": 2,
+                "objetivo": (3, 1),
+                "mensajes": "Nivel 2: Cada paso es peligroso.",
+                "trampas": [(0, 0), (1, 1), (4, 0), (2, 4), (0, 2), (3, 3), (4, 3), (1, 4), (2, 1), (3, 2)]
+            },
+            {
+                "numero": 3,
+                "objetivo": (0, 4),
+                "mensajes": "Nivel 3: El laberinto se complica.",
+                "trampas": [(1, 0), (0, 1), (1, 2), (2, 0), (3, 1), (4, 0), (4, 2), (3, 3), (2, 4), (1, 4), (0, 3), (2, 2)]
+            },
+            {
+                "numero": 4,
+                "objetivo": (2, 2),
+                "mensajes": "Nivel 4: ¡Casi imposible! Solo para valientes.",
+                "trampas": [(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (0, 1), (4, 1), (0, 2), (4, 2), (0, 3), (4, 3), (0, 4), (1, 4), (3, 4), (4, 4), (1, 1), (3, 1), (1, 3), (3, 3)]
+            },
+        ]
+    elif dificultad == "pesadilla":
+        niveles = [
+            {
+                "numero": 1,
+                "objetivo": (4, 4),
+                "mensajes": "Nivel 1 PESADILLA: ¡Esto es locura! Mapa casi lleno de trampas.",
+                "trampas": [(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (0, 1), (1, 1), (4, 1), (0, 2), (2, 2), (4, 2), (0, 3), (3, 3), (4, 3), (0, 4), (1, 4), (2, 4), (3, 4)]
+            },
+            {
+                "numero": 2,
+                "objetivo": (0, 0),
+                "mensajes": "Nivel 2 PESADILLA: La pesadilla continúa.",
+                "trampas": [(1, 1), (2, 1), (1, 2), (2, 2), (3, 2), (2, 3), (3, 3), (4, 3), (3, 4), (4, 4), (4, 1), (4, 0), (3, 0), (2, 0), (1, 0), (0, 1), (0, 2), (0, 3), (0, 4), (1, 4)]
+            },
+        ]
+    else:  # normal
+        niveles = [
+            {
+                "numero": 1,
+                "objetivo": (4, 4),
+                "mensajes": "Nivel 1: Aprende a moverte. Evita las trampas!",
+                "trampas": [(1, 2), (2, 3), (3, 1)]
+            },
+            {
+                "numero": 2,
+                "objetivo": (3, 1),
+                "mensajes": "Nivel 2: El objetivo cambió. Más trampas ahora.",
+                "trampas": [(1, 1), (4, 0), (2, 4), (0, 2), (3, 3)]
+            },
+            {
+                "numero": 3,
+                "objetivo": (0, 4),
+                "mensajes": "Nivel 3: Cuidado con las esquinas. Trampas por todos lados.",
+                "trampas": [(1, 3), (3, 3), (4, 2), (2, 1), (0, 0), (4, 4), (2, 2)]
+            },
+            {
+                "numero": 4,
+                "objetivo": (2, 2),
+                "mensajes": "Nivel 4: El desafío final. Evita todas las trampas para ganar!",
+                "trampas": [(0, 1), (1, 0), (3, 0), (4, 1), (0, 3), (1, 4), (3, 4), (4, 3), (1, 2), (2, 1), (3, 2), (2, 3), (0, 0), (4, 4)]
+            },
+            {
+                "numero": 5,
+                "objetivo": (1, 1),
+                "mensajes": "Nivel 5: Bonus extremo. ¡Lo lograste!",
+                "trampas": [(0, 0), (2, 0), (4, 0), (0, 2), (4, 2), (0, 4), (2, 4), (4, 4), (2, 2), (3, 1), (1, 3), (3, 3)]
+            },
+        ]
+    return niveles
+
+
+def crear_mapa(nivel):
+    """Crea un mapa con el objetivo y las trampas en la posición correcta."""
+    mapa = []
+    for y in range(MAPA_ALTO):
+        fila = []
+        for x in range(MAPA_ANCHO):
+            fila.append(".")
+        mapa.append(fila)
+    objetivo = nivel["objetivo"]
+    mapa[objetivo[1]][objetivo[0]] = "X"
+    for trampa in nivel.get("trampas", []):
+        if trampa != objetivo:
+            mapa[trampa[1]][trampa[0]] = "T"
+    return mapa
+
+
+def dibujar_mapa(jugador, mapa, nivel_actual):
+    """Dibuja el mapa con el jugador, la X y las trampas."""
+    imprimir_titulo()
+    print(f"Nivel {nivel_actual['numero']} - {nivel_actual['mensajes']}")
+    print(f"Vidas: {jugador['vidas']}  Puntaje: {jugador['puntaje']}")
+    print()
+    for y in range(MAPA_ALTO):
+        linea = ""
+        for x in range(MAPA_ANCHO):
+            if x == jugador["x"] and y == jugador["y"]:
+                linea += "P "
+            elif mapa[y][x] == "X":
+                linea += "X "
+            elif mapa[y][x] == "T":
+                linea += "T "
+            else:
+                linea += ". "
+        print(linea)
+    print()
+
+
+def obtener_comando():
+    """Lee la acción del jugador desde el teclado."""
+    comando = input("Escribe movimientos (ej: wwdd), salir o guardar: ")
+    return comando.strip().lower()
+
+
+def mover_jugador(jugador, comando):
+    """Mueve al jugador en el mapa según el comando."""
+    if comando == "w":
+        jugador["y"] -= 1
+    elif comando == "s":
+        jugador["y"] += 1
+    elif comando == "a":
+        jugador["x"] -= 1
+    elif comando == "d":
+        jugador["x"] += 1
+
+
+def validar_posicion(jugador):
+    """Evita que el jugador salga del mapa."""
+    if jugador["x"] < 0:
+        jugador["x"] = 0
+    if jugador["y"] < 0:
+        jugador["y"] = 0
+    if jugador["x"] >= MAPA_ANCHO:
+        jugador["x"] = MAPA_ANCHO - 1
+    if jugador["y"] >= MAPA_ALTO:
+        jugador["y"] = MAPA_ALTO - 1
+
+
+def verificar_objetivo(jugador, nivel):
+    """Sabe si el jugador llegó al objetivo."""
+    return (jugador["x"], jugador["y"]) == nivel["objetivo"]
+
+
+def verificar_trampa(jugador, nivel):
+    """Sabe si el jugador pisó una trampa."""
+    return (jugador["x"], jugador["y"]) in nivel.get("trampas", [])
+
+
+def mostrar_mensaje(mensaje):
+    """Muestra un mensaje de forma ordenada."""
+    print(mensaje)
+    print()
+
+
+def pausar():
+    """Espera un momento para que el jugador lea el mensaje."""
+    time.sleep(TIEMPO_ESPERA)
+
+
+def mostrar_fin_de_nivel(nivel):
+    """Muestra un mensaje cuando se termina un nivel."""
+    print(f"¡Bien hecho! Terminaste el nivel {nivel['numero']}.")
+    print("Prepárate para el siguiente nivel.")
+    print()
+    time.sleep(1)
+
+
+def guardar_partida(jugador, nivel_actual):
+    """Guarda el estado del juego en un archivo."""
+    try:
+        with open(ARCHIVO_GUARDAR, "w", encoding="utf-8") as archivo:
+            archivo.write(f"{jugador['x']},{jugador['y']},{jugador['vidas']},{jugador['puntaje']},{nivel_actual['numero']}\n")
+        mostrar_mensaje("Partida guardada correctamente.")
+    except Exception:
+        mostrar_mensaje("No se pudo guardar la partida.")
+
+
+def cargar_partida(niveles):
+    """Carga la partida desde el archivo si existe."""
+    if not os.path.exists(ARCHIVO_GUARDAR):
+        return None
+
+    try:
+        with open(ARCHIVO_GUARDAR, "r", encoding="utf-8") as archivo:
+            linea = archivo.readline().strip()
+            partes = linea.split(",")
+            if len(partes) != 5:
+                return None
+            x = int(partes[0])
+            y = int(partes[1])
+            vidas = int(partes[2])
+            puntaje = int(partes[3])
+            numero_nivel = int(partes[4])
+            nivel_actual = next((n for n in niveles if n["numero"] == numero_nivel), None)
+            if nivel_actual is None:
+                return None
+            jugador = {"x": x, "y": y, "vidas": vidas, "puntaje": puntaje}
+            return jugador, nivel_actual
+    except Exception:
+        return None
+
+
+def iniciar_juego(dificultad="normal"):
+    """Empieza el juego y controla los niveles."""
+    niveles = crear_niveles(dificultad)
+    jugador = crear_jugador()
+    nivel_actual = niveles[0]
+
+    partida_cargada = cargar_partida(niveles)
+    if partida_cargada:
+        jugador, nivel_actual = partida_cargada
+        mostrar_mensaje(f"Cargaste la partida del nivel {nivel_actual['numero']}.")
+        pausar()
+
+    while True:
+        mapa = crear_mapa(nivel_actual)
+        dibujar_mapa(jugador, mapa, nivel_actual)
+        mostrar_instrucciones()
+        comando = obtener_comando()
+
+        if comando == "salir":
+            mostrar_mensaje("Has salido del juego. ¡Hasta luego!")
+            break
+
+        if comando == "guardar":
+            guardar_partida(jugador, nivel_actual)
+            input("Presiona Enter para continuar...")
+            continue
+
+        # Validar que el comando solo contenga movimientos válidos
+        if not comando or not all(c in ['w', 'a', 's', 'd'] for c in comando):
+            mostrar_mensaje("Comando no válido. Usa w/a/s/d, guardar o salir.")
+            input("Presiona Enter para intentar otra vez...")
+            continue
+
+        # Procesar cada movimiento en el comando
+        nivel_ganado = False
+        for movimiento in comando:
+            mover_jugador(jugador, movimiento)
+            validar_posicion(jugador)
+
+            # Verificar objetivo después de cada movimiento
+            if verificar_objetivo(jugador, nivel_actual):
+                reproducir_sonido_exito()
+                jugador["puntaje"] += 10
+                mostrar_fin_de_nivel(nivel_actual)
+                nivel_siguiente = obtener_siguiente_nivel(niveles, nivel_actual)
+                if nivel_siguiente is None:
+                    juego_terminado(jugador)
+                    nivel_ganado = True
+                    break
+                nivel_actual = nivel_siguiente
+                jugador["x"] = 0
+                jugador["y"] = 0
+                break
+
+            # Verificar trampa después de cada movimiento
+            if verificar_trampa(jugador, nivel_actual):
+                reproducir_sonido_error()
+                perder_vida(jugador)
+                mostrar_mensaje("¡Ay! Pisaste una trampa y perdiste una vida.")
+                if jugador["vidas"] <= 0:
+                    juego_perdido(jugador)
+                    nivel_ganado = True
+                    break
+                break
+
+        # Si el juego terminó (ganó o perdió), salir
+        if nivel_ganado:
+            break
+
+
+def obtener_siguiente_nivel(niveles, nivel_actual):
+    """Devuelve el siguiente nivel o None si ya no hay más niveles."""
+    indice = niveles.index(nivel_actual)
+    if indice + 1 < len(niveles):
+        return niveles[indice + 1]
+    return None
+
+
+def perder_vida(jugador):
+    """Resta una vida al jugador y muestra un aviso."""
+    jugador["vidas"] -= 1
+    if jugador["vidas"] > 0:
+        mostrar_mensaje(f"¡Ups! Perdiste una vida. Quedan {jugador['vidas']} vidas.")
+    else:
+        mostrar_mensaje("Te quedaste sin vidas.")
+
+
+def juego_terminado(jugador):
+    """Muestra el mensaje de victoria cuando termina el juego."""
+    limpiar_pantalla()
+    imprimir_titulo()
+    print("¡Felicidades! Ganaste todo el juego.")
+    print(f"Tu puntaje final es: {jugador['puntaje']}")
+    print("Gracias por jugar. Vuelve pronto.")
+    print()
+    guardar_partida(jugador, {"numero": 1, "objetivo": (4, 4), "mensajes": "Juego terminado"})
+    guardar_estadisticas(jugador)
+
+
+def juego_perdido(jugador):
+    """Muestra el mensaje de que el jugador perdió."""
+    limpiar_pantalla()
+    imprimir_titulo()
+    print("Has perdido el juego.")
+    print(f"Puntaje final: {jugador['puntaje']}")
+    print("Intenta de nuevo para aprender y mejorar.")
+    print()
+    guardar_estadisticas(jugador)
+
+
+def main():
+    """Función principal que se ejecuta cuando arranca el archivo."""
+    limpiar_pantalla()
+    imprimir_titulo()
+    print("Bienvenido a un juego largo y divertido.")
+    print("Aquí puedes jugar varios niveles y aprender a usar el teclado.")
+    print("Recuerda evitar las trampas T para no perder vidas.")
+    print()
+    opcion_menu = menu_principal()
+
+    if opcion_menu == "nuevo":
+        dificultad = seleccionar_dificultad()
+        if dificultad:
+            iniciar_juego(dificultad)
+    elif opcion_menu == "salir":
+        limpiar_pantalla()
+        print("¡Hasta luego!")
+    else:
+        main()
+
+
+def mostrar_estadisticas(jugador, nivel_actual):
+    """Muestra estadísticas del jugador durante el juego."""
+    print("=== Estadísticas del Jugador ===")
+    print(f"Posición actual: ({jugador['x']}, {jugador['y']})")
+    print(f"Vidas restantes: {jugador['vidas']}")
+    print(f"Puntaje acumulado: {jugador['puntaje']}")
+    print(f"Nivel actual: {nivel_actual['numero']}")
+    print(f"Objetivo: {nivel_actual['objetivo']}")
+    print(f"Número de trampas en este nivel: {len(nivel_actual.get('trampas', []))}")
+    print("===============================")
+    print()
+
+
+def seleccionar_dificultad():
+    """Permite al jugador elegir la dificultad del juego."""
+    while True:
+        limpiar_pantalla()
+        imprimir_titulo()
+        print("Elige la Dificultad:")
+        print("1. Fácil (2 niveles, pocas trampas)")
+        print("2. Normal (5 niveles, dificultad progresiva)")
+        print("3. Difícil (4 niveles, muchas trampas)")
+        print("4. Pesadilla (2 niveles, casi imposible)")
+        print("5. Cancelar")
+        print()
+        opcion = input("Elige un nivel (1-5): ").strip()
+        if opcion == "1":
+            return "fácil"
+        elif opcion == "2":
+            return "normal"
+        elif opcion == "3":
+            return "difícil"
+        elif opcion == "4":
+            return "pesadilla"
+        elif opcion == "5":
+            return None
+        else:
+            print("Opción no válida. Intenta de nuevo.")
+            time.sleep(1)
+
+
+def menu_principal():
+    """Muestra un menú principal con opciones."""
+    while True:
+        limpiar_pantalla()
+        imprimir_titulo()
+        print("Menú Principal:")
+        print("1. Iniciar Juego Nuevo")
+        print("2. Cargar Partida Guardada")
+        print("3. Ver Instrucciones")
+        print("4. Salir")
+        print()
+        opcion = input("Elige una opción (1-4): ").strip()
+        if opcion == "1":
+            return "nuevo"
+        elif opcion == "2":
+            return "cargar"
+        elif opcion == "3":
+            mostrar_instrucciones_completas()
+            input("Presiona Enter para volver al menú...")
+        elif opcion == "4":
+            return "salir"
+        else:
+            print("Opción no válida. Intenta de nuevo.")
+            time.sleep(1)
+
+
+def mostrar_instrucciones_completas():
+    """Muestra instrucciones detalladas del juego."""
+    limpiar_pantalla()
+    imprimir_titulo()
+    print("Instrucciones Completas del Juego:")
+    print("- Tu objetivo es mover al jugador P hasta la X en cada nivel.")
+    print("- Usa w/a/s/d para moverte: w=arriba, a=izquierda, s=abajo, d=derecha.")
+    print("- MODO RAPIDO: Escribe multiples movimientos de una vez!")
+    print("  Ejemplos: 'wwdd' -> arriba 2, derecha 2")
+    print("           'dsw' -> derecha, abajo, arriba")
+    print("- Evita pisar las T (trampas), porque pierdes una vida si lo haces.")
+    print("- Tienes 3 vidas al inicio. Si las pierdes todas, pierdes el juego.")
+    print("- Cada nivel completado te da 10 puntos.")
+    print("- Puedes guardar tu partida escribiendo 'guardar'.")
+    print("- Escribe 'salir' para terminar el juego en cualquier momento.")
+    print("- Los niveles se ponen más difíciles con más trampas.")
+    print("- ¡Diviértete y aprende a navegar el mapa!")
+    print()
+
+
+def animar_movimiento(jugador, comando):
+    """Anima el movimiento del jugador con un pequeño retraso."""
+    print(f"Moviendo {comando.upper()}...")
+    time.sleep(0.2)
+    mover_jugador(jugador, comando)
+    validar_posicion(jugador)
+
+
+def verificar_colision_con_borde(jugador):
+    """Verifica si el jugador intentó salir del mapa."""
+    if jugador["x"] < 0 or jugador["y"] < 0 or jugador["x"] >= MAPA_ANCHO or jugador["y"] >= MAPA_ALTO:
+        return True
+    return False
+
+
+def calcular_distancia_al_objetivo(jugador, nivel):
+    """Calcula la distancia Manhattan al objetivo."""
+    dx = abs(jugador["x"] - nivel["objetivo"][0])
+    dy = abs(jugador["y"] - nivel["objetivo"][1])
+    return dx + dy
+
+
+def mostrar_consejo(jugador, nivel):
+    """Muestra un consejo basado en la distancia al objetivo."""
+    distancia = calcular_distancia_al_objetivo(jugador, nivel)
+    if distancia > 6:
+        print("Consejo: Estás lejos del objetivo. ¡Sigue moviéndote!")
+    elif distancia > 3:
+        print("Consejo: Te estás acercando. ¡Cuidado con las trampas!")
+    else:
+        print("Consejo: ¡Ya casi llegas! Un movimiento más.")
+    print()
+
+
+def reproducir_sonido_exito():
+    """Simula un sonido de éxito (solo texto)."""
+    print("¡Ding! ¡Éxito!")
+    time.sleep(0.5)
+
+
+def reproducir_sonido_error():
+    """Simula un sonido de error (solo texto)."""
+    print("¡Boo! Error.")
+    time.sleep(0.5)
+
+
+def guardar_estadisticas(jugador):
+    """Guarda estadísticas finales en un archivo."""
+    try:
+        with open("estadisticas.txt", "a", encoding="utf-8") as archivo:
+            archivo.write(f"Puntaje: {jugador['puntaje']}, Vidas restantes: {jugador['vidas']}, Fecha: {time.ctime()}\n")
+    except Exception:
+        pass  # No hacer nada si falla
+
+
+def cargar_configuracion():
+    """Carga configuración del juego (por ahora solo valores por defecto)."""
+    config = {
+        "volumen": 50,
+        "dificultad": "normal",
+        "idioma": "es"
+    }
+    return config
+
+
+def mostrar_creditos():
+    """Muestra los créditos del juego."""
+    limpiar_pantalla()
+    imprimir_titulo()
+    print("Créditos:")
+    print("- Desarrollado por: Un programador entusiasta")
+    print("- Inspirado en juegos de laberinto simples")
+    print("- Gracias por jugar!")
+    print()
+    input("Presiona Enter para continuar...")
+
+
+def imprimir_titulo():
+    """Muestra el título bonito del juego."""
+    print("====================================")
+    print("   Juego del Objetivo para Niños   ")
+    print("====================================")
+    print()
+
+
+if __name__ == "__main__":
+    main()
+    
