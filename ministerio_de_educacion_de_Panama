@@ -1,0 +1,26 @@
+#--ministerio_de_educacion_de_Panama
+#lista_de_estudiantes
+total_de_estudiantes = int(input("ingrese la cantidad de estudiantes llegados:"))
+asistencia_de_hoy = int(input("cuantos estudiantes entraron al salon:"))
+
+#resultado de lista
+#se utiliza resta para saber cuantos estudiantes se quedaron
+faltaron = total_de_estudiantes - asistencia_de_hoy
+
+#division: parar sacar el porcentaje de asistencia
+#multiplicamos por 100 para que de vea como porcentaje
+porcentaje_asistencia = (asistencia_de_hoy / total_de_estudiantes) * 100
+
+#si asistiuo mas del 90% es un buen dia 
+es_un_buen_dia = porcentaje_asistencia > 90
+
+#---resultado genera---
+print ("\n---reporte general---")
+print("total de estudiantes" , total_de_estudiantes)
+print("asistieron hoy" , asistencia_de_hoy)
+print("faaltaron" , faltaron)
+print("porcentaje de asistencia" , porcentaje_asistencia)
+if es_un_buen_dia:
+    print("fue un buen dia")
+else:
+    print("debe mejorar la asistencia")
