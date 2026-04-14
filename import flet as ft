@@ -1,0 +1,14 @@
+import flet as ft
+print("Hola estudiante, ¿te gustaria saber tu nota?")
+
+nota = float(input("ingresa tu puntuacion"))
+
+if(nota >= 75):
+  print("felicidades, pasastes")
+
+elif(nota <= 75):
+  print("no pasastes, te quedastes")
+
+else:
+  print("nota no valida")
+  print("Fin del proceso")
