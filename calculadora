@@ -1,0 +1,69 @@
+historial = []          # variable global
+
+def sumar(a, b):
+    return a + b
+
+def restar(a, b):
+    return a - b
+
+def multiplicar(a, b):
+    return a * b
+
+def dividir(a, b):
+    if b == 0:
+        return "Error: no se puede dividir entre 0"
+    return a / b
+
+def guardar_historial(operacion, resultado):
+    global historial                          # usamos global
+    historial.append(f"{operacion} = {resultado}")
+
+def mostrar_historial():
+    if len(historial) == 0:
+        print("No hay operaciones aún")
+    else:
+        for item in historial:
+            print(item)
+
+def calcular(a, operacion, b):
+    if operacion == "+":
+        resultado = sumar(a, b)
+    elif operacion == "-":
+        resultado = restar(a, b)
+    elif operacion == "*":
+        resultado = multiplicar(a, b)
+    elif operacion == "/":
+        resultado = dividir(a, b)
+    else:
+        return "Operación no válida"
+
+    guardar_historial(f"{a} {operacion} {b}", resultado)
+    return resultado
+
+def menu():
+    print("\n--- CALCULADORA ---")
+    print("1. Calcular")
+    print("2. Ver historial")
+    print("3. Salir")
+    return input("Elige una opción: ")
+
+# Programa principal
+while True:
+    opcion = menu()
+
+    if opcion == "1":
+        a = float(input("Primer número: "))
+        op = input("Operación (+, -, *, /): ")
+        b = float(input("Segundo número: "))
+        print(f"Resultado: {calcular(a, op, b)}")
+
+    elif opcion == "2":
+        print("\n--- HISTORIAL ---")
+        mostrar_historial()
+
+    elif opcion == "3":
+        print("Hasta luego!")
+        break
+
+    else:
+        print("Opción no válida")
