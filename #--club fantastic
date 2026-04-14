@@ -1,0 +1,22 @@
+#--club fantastic
+saldo = 1000          # saldo inicial del cliente
+limite_retiro = 300   # límite por retiro del cajero
+
+while saldo > 0:
+    retiro = float(input("¿Cuánto dinero desea retirar? (0 para salir): "))
+
+    if retiro == 0:
+        print("Operación finalizada.")
+        break
+
+    if retiro > limite_retiro:
+        print("Error: supera el límite permitido por retiro.")
+    elif retiro > saldo:
+        print("Error: no tiene suficiente saldo.")
+    else:
+        saldo -= retiro
+        print("Retiro exitoso.")
+        print("Saldo restante:", saldo)
+
+if saldo == 0:
+    print("Su cuenta se ha quedado sin saldo.")
