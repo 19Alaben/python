@@ -1,0 +1,11 @@
+#loteria ganadora
+numeros = []
+ 
+
+for i in range(6):
+  num = int(input(f"Dime los numeros ganadores{i+1}: "))
+  numeros.append(num)
+
+numeros.sort()
+
+print("Los numeros gandores son:", numeros)
